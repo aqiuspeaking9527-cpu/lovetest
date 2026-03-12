@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LoveTest · 情感小测试</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top left, #ffe5f0 0, #fff 45%, #fef6ff 100%);
+      color: #222;
+    }
+
+    body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 24px 32px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      box-shadow: 0 18px 45px rgba(255, 105, 180, 0.25);
+      padding: 28px 24px 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .heart {
+      width: 26px;
+      height: 26px;
+      background:
+        radial-gradient(circle at 30% 30%, #fff, transparent 55%),
+        radial-gradient(circle at 70% 30%, #fff, transparent 55%),
+        linear-gradient(135deg, #ff5f8a 0, #ff2f6b 45%, #ff7a9e 100%);
+      position: relative;
+      transform: rotate(-45deg);
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(255, 105, 180, 0.4);
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .heart::before {
+      top: -13px;
+      left: 0;
+    }
+
+    .heart::after {
+      left: 13px;
+      top: 0;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ff3c78;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #888;
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .field-label {
+      font-size: 16px;
+      margin-bottom: 4px;
+      color: #555;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-label span {
+      font-size: 14px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ffe8f0;
+      color: #ff3c78;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      color: #555;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 244, 249, 0.9);
+      border: 1px solid transparent;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .option input {
+      accent-color: #ff3c78;
+    }
+
+    .option span {
+      font-size: 16px;
+    }
+
+    .option:active {
+      transform: translateY(1px);
+    }
+
+    .field-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .field-row .field {
+      flex: 1;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 115, 170, 0.4);
+      padding: 9px 14px;
+      font-size: 17px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .textarea {
+      border-radius: 14px;
+      resize: vertical;
+      min-height: 60px;
+      max-height: 140px;
+      line-height: 1.5;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: #ff3c78;
+      box-shadow: 0 0 0 2px rgba(255, 140, 180, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #999;
+      margin-top: 3px;
+    }
+
+    .footer {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff4b8a, #ff2d6f);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 11px 16px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(255, 80, 140, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 6px 18px rgba(255, 80, 140, 0.4);
+    }
+
+    .btn-secondary {
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 244, 249, 0.96);
+      padding: 0 14px;
+      font-size: 15px;
+      color: #ff4b8a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+      background: rgba(255, 231, 245, 0.96);
+    }
+
+    .result {
+      margin-top: 4px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255, 115, 170, 0.7);
+      padding: 10px 12px;
+      background: rgba(255, 247, 252, 0.98);
+      font-size: 16px;
+      line-height: 1.7;
+      color: #555;
+    }
+
+    .result-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ff3c78;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-tag {
+      font-size: 13px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #ffe5f0;
+      color: #ff3c78;
+    }
+
+    .result-score {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ff2d6f;
+      margin-right: 4px;
+    }
+
+    .result-meta {
+      font-size: 13px;
+      color: #9b9b9b;
+      margin-top: 4px;
+    }
+
+    .qr {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 244, 249, 0.85);
+      border: 1px dashed rgba(255, 115, 170, 0.55);
+      text-align: center;
+    }
+
+    .qr-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ff3c78;
+      margin-bottom: 8px;
+    }
+
+    .qr-img {
+      width: 180px;
+      max-width: 60%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(255, 105, 180, 0.25);
+      background: #fff;
+      padding: 6px;
+      display: inline-block;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%);
+      background: rgba(34, 34, 34, 0.95);
+      color: #fff;
+      font-size: 15px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        align-items: flex-start;
+        padding-top: 36px;
+      }
+
+      .app {
+        padding: 22px 18px 18px;
+        border-radius: 16px;
+      }
+
+      .title {
+        font-size: 26px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn-secondary {
+        width: 100%;
+        padding: 8px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div class="title-row">
+        <div class="heart"></div>
+        <div class="title">LoveTest</div>
+      </div>
+      <div class="subtitle">情感需求分析小测试 · 了解你在关系里的真正在意</div>
+    </div>
+
+    <div class="form">
+      <div class="field">
+        <div class="field-label">
+          情感需求分析测试
+          <span>单选题</span>
+        </div>
+        <div class="hint">每题选一个最贴近你真实情况的选项就好</div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          1. 你是否在一段感情中容易依赖对方？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q1" value="3" />
+            <span>A. 非常依赖</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q1" value="2" />
+            <span>B. 有时依赖</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q1" value="1" />
+            <span>C. 完全不依赖</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          2. 你认为争执后应该马上和对方沟通吗？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q2" value="3" />
+            <span>A. 一定要立刻解决</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q2" value="2" />
+            <span>B. 暂时冷静，之后再解决</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q2" value="1" />
+            <span>C. 我不喜欢沟通，避免冲突</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          3. 你是否愿意为对方做出一些改变，比如改变自己的生活习惯？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q3" value="3" />
+            <span>A. 非常愿意，觉得是爱情的一部分</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q3" value="2" />
+            <span>B. 愿意，但会有些困难</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q3" value="1" />
+            <span>C. 不愿意，觉得自己不应该改变太多</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          4. 你是否觉得自己在感情中经常为对方付出，而对方没有做出同等的回报？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q4" value="3" />
+            <span>A. 经常这样，感到不被珍惜</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q4" value="2" />
+            <span>B. 偶尔有这种感觉，但能接受</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q4" value="1" />
+            <span>C. 不会，彼此都很平衡</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          5. 在一段感情中，如果对方给了你承诺，你是否能完全信任？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q5" value="3" />
+            <span>A. 完全信任，相信对方会做到</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q5" value="2" />
+            <span>B. 有一定信任，但心里会有些疑虑</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q5" value="1" />
+            <span>C. 很难信任，总是怀疑</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          6. 如果你对对方的一些行为感到不满，你通常会怎么做？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q6" value="3" />
+            <span>A. 直接表达自己的不满</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q6" value="2" />
+            <span>B. 默默承受，不愿意争执</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q6" value="1" />
+            <span>C. 逃避，尽量避免谈论这些问题</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          7. 如果你和对方发生了争执，而对方没有主动道歉，你会怎么处理？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q7" value="3" />
+            <span>A. 自己主动道歉，希望能平复关系</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q7" value="2" />
+            <span>B. 等对方先道歉，觉得这是他/她的责任</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q7" value="1" />
+            <span>C. 觉得很难过，可能会冷战一段时间</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          8. 如果你发现对方开始忙碌，和你见面的时间减少时，你会有怎样的反应？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q8" value="3" />
+            <span>A. 觉得自己不重要，开始不满</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q8" value="2" />
+            <span>B. 理解对方的忙碌，并主动支持他/她</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q8" value="1" />
+            <span>C. 自己变得更忙，避免过多思考</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          9. 在约会时，如果对方频繁查看手机而不专心听你说话，你的反应是什么？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q9" value="3" />
+            <span>A. 感到被忽视，会直接提出问题</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q9" value="2" />
+            <span>B. 觉得没关系，继续和对方聊</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q9" value="1" />
+            <span>C. 默默生气，但不敢说出来</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          10. 如果你发现对方在社交媒体上与其他异性保持过多联系，你会怎么做？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q10" value="3" />
+            <span>A. 直接询问，表达自己的不安</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q10" value="2" />
+            <span>B. 默默观察，心里难受但不敢说出来</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q10" value="1" />
+            <span>C. 觉得这是正常的社交行为，不以为意</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          11. 在关系中，如果你发现对方有一些小秘密，而你觉得自己并未完全被信任，你会怎么做？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q11" value="3" />
+            <span>A. 直接询问对方，了解真相</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q11" value="2" />
+            <span>B. 保持沉默，尽量避免涉及这个问题</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q11" value="1" />
+            <span>C. 感觉受伤，开始怀疑关系的稳定性</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          12. 当你和对方相处时，是否能够做到完全的自我，还是会有压抑自己的一面？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q12" value="3" />
+            <span>A. 完全自我，不会有压抑</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q12" value="2" />
+            <span>B. 偶尔压抑自己，但大体上是自我</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q12" value="1" />
+            <span>C. 经常压抑自己，觉得不能完全展示自我</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          13. 如果你和对方发生了冷战，你通常会怎么处理？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q13" value="3" />
+            <span>A. 主动联系对方，尽快解决问题</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q13" value="2" />
+            <span>B. 等待对方先开口</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q13" value="1" />
+            <span>C. 会冷静一段时间，可能会长时间不联系</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          14. 如果对方在感情中时常表现得不确定，你会感到不安吗？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q14" value="3" />
+            <span>A. 非常不安，觉得关系无法稳定</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q14" value="2" />
+            <span>B. 稍微有些不安，但能理解</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q14" value="1" />
+            <span>C. 不太在意，对方有自己的节奏</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">
+          15. 在感情中，如果对方对你有疑虑而直接提出，你通常的反应是？
+        </div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q15" value="3" />
+            <span>A. 感到很受伤，但愿意和对方沟通解决</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q15" value="2" />
+            <span>B. 感到不舒服，但会尝试平静回应</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q15" value="1" />
+            <span>C. 感到不屑，觉得不应该被质疑</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="actions">
+        <button id="runBtn" class="btn-primary">
+          <span>查看测试结果</span>
+          <span>›</span>
+        </button>
+        <button id="resetBtn" class="btn-secondary">清空再来一次</button>
+      </div>
+      <div id="result" class="result" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">
+    <span>提示</span>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    var QR_IMAGE_PATH = "qgwx.png";
+    function showToast(message) {
+      var toast = document.getElementById("toast");
+      var text = document.getElementById("toastText");
+      text.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer__);
+      window.__toastTimer__ = setTimeout(function () {
+        toast.classList.remove("show");
+      }, 1800);
+    }
+    
+    function annotateScores() {
+      var labels = document.querySelectorAll(".option");
+      labels.forEach(function (label) {
+        var input = label.querySelector('input[type="radio"]');
+        var textSpan = label.querySelector("span");
+        if (input && textSpan) {
+          var val = parseInt(input.value, 10);
+          if (isNaN(val)) return;
+          var txt = textSpan.textContent;
+          if (!/分\)?$/.test(txt)) {
+            textSpan.textContent = txt + " (" + val + "分)";
+          }
+        }
+      });
+    }
+    
+    function calcScoreFromAnswers() {
+      var total = 0;
+      var count = 15;
+      for (var i = 1; i <= count; i++) {
+        var checked = document.querySelector('input[name="q' + i + '"]:checked');
+        if (!checked) {
+          showToast("第 " + i + " 题还没有选择");
+          return null;
+        }
+        total += parseInt(checked.value, 10);
+      }
+      return total;
+    }
+
+    function buildResultText(score) {
+      var level;
+      var detail;
+
+      if (score <= 20) {
+        level = "依赖与不安型";
+        detail = "你可能在感情中过于依赖对方，对关系产生很多疑虑和不安。你需要更多的自我信心，以及在感情中学会保持一定的独立性。试着与对方建立更加开放和信任的沟通方式。";
+      } else if (score <= 30) {
+        level = "平衡型";
+        detail = "你在感情中表现得比较平衡，既能依赖对方，也能保持独立。你愿意为感情付出，并且懂得尊重对方的空间。你在大多数情况下能理性面对感情中的挑战。";
+      } else if (score <= 40) {
+        level = "理性独立型";
+        detail = "你在感情中倾向于保持独立，并且在面对问题时能较为理性地处理。你对于感情有着较为清晰的界限和认知，能够自如地调节自己的情感需求，但有时可能显得过于冷静。";
+      } else {
+        level = "自我主导型";
+        detail = "你在感情中较为自我，能够独立思考和行动。你很少表现出过多的依赖，甚至有时可能会忽略对方的感受。你可能需要更多地关注对方的需求，以便建立更加深厚的情感连接。";
+      }
+
+      var headline = "<div class=\"result-title\">" +
+        "<span class=\"result-score\">" + score + "</span>" +
+        "<span>分 · " + level + "</span>" +
+        "</div>";
+
+      var body = "<div>" + detail + "</div>";
+
+      var meta = "<div class=\"result-meta\">" +
+        "这个结论只是根据你当前的选择做的一次小小梳理。真实的你一定比分数更立体，也值得被好好理解和对待。" +
+        "</div>";
+
+      var qrBlock = "";
+      if (QR_IMAGE_PATH && QR_IMAGE_PATH.trim() !== "") {
+        qrBlock =
+          "<div class=\"qr\">" +
+          "<div class=\"qr-title\">扫描以下二维码即可免费享受一次10分钟情感分析建议咨询服务</div>" +
+          "<img class=\"qr-img\" src=\"" + QR_IMAGE_PATH + "\" alt=\"微信二维码\" onerror=\"this.onerror=null; this.src='qgwx.png';\" />" +
+          "</div>";
+      }
+
+      return headline + body + meta + qrBlock;
+    }
+
+    annotateScores();
+    document.getElementById("runBtn").addEventListener("click", function () {
+      var score = calcScoreFromAnswers();
+      if (score == null) {
+        return;
+      }
+      var html = buildResultText(score);
+
+      var container = document.getElementById("result");
+      container.style.display = "block";
+      container.innerHTML = html;
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      for (var i = 1; i <= 15; i++) {
+        var checked = document.querySelector('input[name="q' + i + '"]:checked');
+        if (checked) {
+          checked.checked = false;
+        }
+      }
+      var container = document.getElementById("result");
+      container.style.display = "none";
+      container.innerHTML = "";
+    });
+  </script>
+</body>
+</html>
+
